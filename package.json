@@ -15,7 +15,7 @@
     "build": "next build",
     "start": "next start --port 3200",
     "format": "prettier --write .",
-    "lint": "prettier --check . && eslint .",
+    "lint": "prettier --check . && next typegen && eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
