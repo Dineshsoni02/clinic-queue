@@ -4,7 +4,7 @@ import { absenceText } from "#screens/texts.ts";
 import { Token } from "#screens/token.tsx";
 import { useLive } from "#screens/use-live.ts";
 import type { PatientView } from "#server/views.ts";
-import { showClock } from "#time.ts";
+import { MINUTE, showClock } from "#time.ts";
 import styles from "./patient.module.css";
 
 type Props = { linkKey: string; clinic: string; timeZone: string; first: PatientView };
@@ -99,7 +99,9 @@ function Turn({ view, timeZone }: { view: PatientView; timeZone: string }) {
               </>
             ) : (
               <>
-                <p>You can go out.</p>
+                <p>
+                  {turn.backAt - view.now < 10 * MINUTE ? "Please stay close." : "You can go out."}
+                </p>
                 <strong>Be back by {showClock(turn.backAt, timeZone)}</strong>
                 <p>This page cannot ring. Look at it again before then.</p>
               </>
