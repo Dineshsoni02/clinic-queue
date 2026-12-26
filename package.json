@@ -10,7 +10,7 @@
   },
   "scripts": {
     "setup": "node scripts/setup.ts",
-    "demo": "node scripts/demo.ts",
+    "demo": "node --env-file-if-exists=.env scripts/demo.ts",
     "dev": "next dev --port 3200",
     "build": "next build",
     "start": "next start --port 3200",

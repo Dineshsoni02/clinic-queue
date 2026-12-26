@@ -23,7 +23,8 @@ import { MINUTE } from "#time.ts";
 const SHORT_VISITS = { share: 0.35, mean: 5 };
 const NORMAL_VISITS = { mean: 11 };
 const DIFFICULT_VISITS = { share: 0.02, extra: [10, 25] } as const;
-const MEAN_VISIT = 0.35 * 5 + 0.65 * 11 + 0.02 * 17.5;
+/** Of an average doctor, in minutes. */
+export const MEAN_VISIT = 0.35 * 5 + 0.65 * 11 + 0.02 * 17.5;
 
 /** What makes days irregular. Sigmas belong to log-normal factors, the rest are shares. */
 export type World = {
