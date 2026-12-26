@@ -34,13 +34,22 @@ export function loadDay(): Promise<Day> {
   return getLive().loadDay();
 }
 
+const HEADERS = {
+  "Content-Type": "text/event-stream; charset=utf-8",
+  // "no-transform" keeps compression from holding back events, the last one does so for nginx.
+  "Cache-Control": "no-store, no-transform",
+  "X-Accel-Buffering": "no",
+};
+
+const encoder = new TextEncoder();
+const GONE = encoder.encode("event: gone\ndata: {}\n\n");
+
 /**
  * Answers with server-sent events. Each one holds everything the screen shows, so a screen that has
  * missed some of them only needs the last one. `view` returns null when the screen may not or can
  * not see anything any more. Then a "gone" event tells it to stop.
  */
 export function liveResponse(request: Request, view: (day: Day) => object | null): Response {
-  const encoder = new TextEncoder();
   let unsent: string | null = null;
   let stop: () => void = () => undefined;
 
@@ -53,7 +62,7 @@ export function liveResponse(request: Request, view: (day: Day) => object | null
       stop = getLive().feed.watch((day) => {
         const content = view(day);
         if (!content) {
-          controller.enqueue(encoder.encode("event: gone\ndata: {}\n\n"));
+          controller.enqueue(GONE);
           close();
           return;
         }
@@ -79,12 +88,10 @@ export function liveResponse(request: Request, view: (day: Day) => object | null
     unsent = null;
   }
 
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/event-stream; charset=utf-8",
-      // "no-transform" keeps compression from holding back events, the last one does so for nginx.
-      "Cache-Control": "no-store, no-transform",
-      "X-Accel-Buffering": "no",
-    },
-  });
+  return new Response(stream, { headers: HEADERS });
+}
+
+/** For someone who is not signed in. A plain 401 would look like a lost connection to the browser. */
+export function goneResponse(): Response {
+  return new Response(GONE, { headers: HEADERS });
 }

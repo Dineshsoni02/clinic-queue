@@ -45,3 +45,13 @@ export async function staffUntil(): Promise<number | null> {
 export async function requireStaff(path: string): Promise<void> {
   if ((await staffUntil()) === null) redirect(`/login?next=${encodeURIComponent(path)}`);
 }
+
+/** Never leads to another site, whatever the address of the PIN page said. */
+export function pathInside(next: unknown): string {
+  return typeof next === "string" && /^\/(?![/\\])/.test(next) ? next : "/reception";
+}
+
+/** The answer to a form. The path stays relative, because the server does not know its own name. */
+export function goTo(path: string): Response {
+  return new Response(null, { status: 303, headers: { Location: path } });
+}

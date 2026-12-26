@@ -47,20 +47,28 @@ it("reaches the screens of another server process", async () => {
   stops.push(() => other.kill());
   const versions: number[] = [];
   createInterface(other.stdout).on("line", (line) => versions.push(Number(line)));
-  await vi.waitFor(() => expect(versions).toHaveLength(1), 10_000);
+  await vi.waitFor(() => {
+    expect(versions).toHaveLength(1);
+  }, 10_000);
 
   for (const name of ["Asha", "Ravi", "Meena"]) {
     const result = await send(pool, add(name));
     if (!result.ok) throw new Error(result.refused);
-    await vi.waitFor(() => expect(versions.at(-1)).toBe(result.version), 2000);
+    await vi.waitFor(() => {
+      expect(versions.at(-1)).toBe(result.version);
+    }, 2000);
   }
 }, 20_000);
 
 it("ends on the newest state after many changes at once", async () => {
   const screen = startWatching();
-  await vi.waitFor(() => expect(screen.last()).toBe(0), 5000);
+  await vi.waitFor(() => {
+    expect(screen.last()).toBe(0);
+  }, 5000);
   await Promise.all(Array.from({ length: 30 }, (_, i) => send(pool, add(`Patient ${i}`))));
-  await vi.waitFor(() => expect(screen.last()).toBe(30), 5000);
+  await vi.waitFor(() => {
+    expect(screen.last()).toBe(30);
+  }, 5000);
   const versions = screen.seen.map((day) => day.version);
   expect(versions).toEqual(versions.toSorted((a, b) => a - b));
 });
@@ -69,12 +77,16 @@ it("catches up with changes that it missed while its connection was down", async
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   const screen = startWatching();
   await send(pool, add("Asha"));
-  await vi.waitFor(() => expect(screen.last()).toBe(1), 5000);
+  await vi.waitFor(() => {
+    expect(screen.last()).toBe(1);
+  }, 5000);
 
   const [pid] = await listeners();
   await pool.query("select pg_terminate_backend($1)", [pid]);
   await send(pool, add("Ravi"));
   // No further change follows. Only the new connection can bring the news.
-  await vi.waitFor(() => expect(screen.last()).toBe(2), 5000);
+  await vi.waitFor(() => {
+    expect(screen.last()).toBe(2);
+  }, 5000);
   expect(await listeners()).toHaveLength(1);
 });
