@@ -89,7 +89,8 @@ function Turn({ view, timeZone }: { view: PatientView; timeZone: string }) {
             )}
           </p>
           <p className="soft">
-            The time is right in about 8 of 10 cases, and it moves with the queue.
+            This is an estimate that moves with the queue. Some patients are called earlier or
+            later.
           </p>
           <div className={styles.advice} data-act={turn.comeIn}>
             {turn.comeIn ? (
