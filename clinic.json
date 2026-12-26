@@ -1,0 +1,30 @@
+{
+  "name": "Lakeside Walk-in Clinic",
+  "timeZone": "Asia/Kolkata",
+  "doctors": [
+    {
+      "id": "rao",
+      "name": "Dr. Meera Rao",
+      "room": "1",
+      "startsAt": "09:00",
+      "break": { "at": "11:00", "minutes": 20 },
+      "usualMinutes": 9
+    },
+    {
+      "id": "iqbal",
+      "name": "Dr. Sana Iqbal",
+      "room": "2",
+      "startsAt": "09:00",
+      "break": { "at": "11:30", "minutes": 20 },
+      "usualMinutes": 12
+    },
+    {
+      "id": "thomas",
+      "name": "Dr. Anil Thomas",
+      "room": "3",
+      "startsAt": "10:00",
+      "break": null,
+      "usualMinutes": 6
+    }
+  ]
+}

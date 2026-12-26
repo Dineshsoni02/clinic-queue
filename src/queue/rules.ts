@@ -1,3 +1,5 @@
+import { MINUTE } from "#time.ts";
+
 /**
  * The rules of the queue: an event and the time go in, the new queue comes out, or the reason why
  * the event is not possible. No clock, no database, no network.
@@ -206,7 +208,7 @@ function freeDoctor(
   const { current, busyMinutes } = lineOf(queue, doctor);
   const visit = current && queue.visits[current.number - 1];
   if (!visit) return queue;
-  const minutes = (at - current.since) / 60_000;
+  const minutes = (at - current.since) / MINUTE;
   return changeLine(changeVisit(queue, visit, { status }), doctor, {
     current: null,
     busyMinutes: [...busyMinutes, minutes],

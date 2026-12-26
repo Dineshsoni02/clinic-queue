@@ -9,6 +9,7 @@ import {
   type TimedEvent,
 } from "#queue/rules.ts";
 import { normal, type Random } from "#random.ts";
+import { MINUTE } from "#time.ts";
 
 /**
  * Synthetic clinic days, played through the real rules.
@@ -92,7 +93,6 @@ export function knownAbout(
   };
 }
 
-const MINUTE = 60_000;
 const OPEN_MINUTES = 240;
 
 type Day = { doctors: readonly SyntheticDoctor[]; opensAt: number; world: World; random: Random };

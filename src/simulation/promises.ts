@@ -12,6 +12,7 @@ import {
   type Line,
   type TimedEvent,
 } from "#queue/rules.ts";
+import { MINUTE } from "#time.ts";
 
 /** What a patient was told together with the number, and when the call really came. */
 export type KeptPromise = {
@@ -74,8 +75,8 @@ function usualFormula(line: Line, doctor: DoctorDay, now: number, ahead: number)
       ? visits.reduce((sum, minutes) => sum + minutes, 0) / visits.length
       : doctor.usualMinutes;
   const start = Math.max(now, announcedReturn(line, doctor) ?? now);
-  const time = start + ahead * average * 60_000;
+  const time = start + ahead * average * MINUTE;
   const plan = doctor.plannedBreak;
   const breakToCome = plan !== null && line.lastPauseAt === null && time >= plan.at;
-  return breakToCome ? time + plan.minutes * 60_000 : time;
+  return breakToCome ? time + plan.minutes * MINUTE : time;
 }

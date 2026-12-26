@@ -1,5 +1,6 @@
 import { createRandom, normal, type Random } from "#random.ts";
 import type { Line } from "#queue/rules.ts";
+import { MINUTE } from "#time.ts";
 
 /**
  * When will each waiting patient be called? The answer is a range that should be right in 8 of 10
@@ -22,7 +23,6 @@ const PACE_CHANGE = 0.15;
 /** Minutes between the time a doctor announced and the first call after it. */
 const LATE = [0, 5, 15];
 
-const MINUTE = 60_000;
 const ROUND_TO = 5 * MINUTE;
 
 /** What is known about a doctor besides today's queue. */
@@ -80,8 +80,13 @@ export function expectedTimes(line: Line, doctor: DoctorDay, now: number): Range
   });
 }
 
+/** When a patient who went out should be back: ten minutes before the range begins. */
+export function comeBackAt(from: number): number {
+  return from - 10 * MINUTE;
+}
+
 /** Has this doctor called or seen anybody today? */
-export function hasStarted(line: Line): boolean {
+function hasStarted(line: Line): boolean {
   return line.current !== null || line.busyMinutes.length > 0 || line.lastPauseAt !== null;
 }
 

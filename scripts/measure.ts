@@ -5,9 +5,10 @@
  *   npm run measure -- --clinics 300 --first-seed 1000000
  */
 import { parseArgs } from "node:util";
-import { expectedTimes } from "#queue/expected-time.ts";
+import { comeBackAt, expectedTimes } from "#queue/expected-time.ts";
 import { emptyQueue, lineOf, replay } from "#queue/rules.ts";
 import { createRandom } from "#random.ts";
+import { MINUTE } from "#time.ts";
 import {
   knownAbout,
   ordinaryWorld,
@@ -28,9 +29,6 @@ const { values } = parseArgs({
 const clinics = Number(values.clinics);
 const firstSeed = Number(values["first-seed"]);
 const DAYS = 5;
-const MINUTE = 60_000;
-/** A patient who went out comes back this long before the range begins. */
-const MARGIN = 10 * MINUTE;
 
 type Promises = KeptPromise[];
 
@@ -95,15 +93,18 @@ function report(title: string, { firstDay, laterDays }: ReturnType<typeof simula
   console.log(row("6 to 10 ahead", ahead(6, 10)));
   console.log(row("More than 10 ahead", ahead(11, Infinity)));
 
-  const away = (time: number, promise: KeptPromise) => Math.max(0, time - MARGIN - promise.madeAt);
-  const waiting = mean(all, (p) => p.calledAt - p.madeAt);
-  const missed = (time: (promise: KeptPromise) => number) =>
-    percent(all, (p) => away(time(p), p) > 0 && p.calledAt < time(p) - MARGIN);
-  const free = (time: (promise: KeptPromise) => number) =>
-    `${((100 * mean(all, (p) => Math.min(away(time(p), p), p.calledAt - p.madeAt))) / waiting).toFixed(0)} %`;
   console.log(`
-Coming back 10 minutes before the range begins: ${missed((p) => p.range.from)} miss their call, ${free((p) => p.range.from)} of the waiting time is spent elsewhere.
-Coming back 10 minutes before the usual formula: ${missed((p) => p.usual)} miss their call, ${free((p) => p.usual)} of the waiting time is spent elsewhere.`);
+Patients who leave at once and come back 10 minutes before ...
+- the range begins: ${steppingOut(all, (p) => p.range.from)}
+- the time of the usual formula: ${steppingOut(all, (p) => p.usual)}`);
+}
+
+function steppingOut(list: Promises, promised: (promise: KeptPromise) => number): string {
+  const back = (p: KeptPromise) => Math.max(p.madeAt, comeBackAt(promised(p)));
+  const missed = percent(list, (p) => p.calledAt < back(p));
+  const outside = mean(list, (p) => Math.min(back(p), p.calledAt) - p.madeAt);
+  const waiting = mean(list, (p) => p.calledAt - p.madeAt);
+  return `${missed} miss their call, ${((100 * outside) / waiting).toFixed(0)} % of the waiting time is spent elsewhere`;
 }
 
 console.log(`${clinics} synthetic clinics with 3 doctors, ${DAYS} days each`);

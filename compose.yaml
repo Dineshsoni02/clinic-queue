@@ -1,0 +1,25 @@
+name: clinic-queue
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    container_name: clinic-queue-postgres
+    environment:
+      POSTGRES_USER: clinic
+      POSTGRES_PASSWORD: clinic
+      POSTGRES_DB: clinic_queue
+    ports:
+      # Only this computer can reach it, which is why a simple password is enough.
+      - "127.0.0.1:55320:5432"
+    volumes:
+      - data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP, because during its first start the image runs a temporary server without TCP.
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--username=clinic", "--dbname=clinic_queue"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  data:
+    name: clinic-queue-data
