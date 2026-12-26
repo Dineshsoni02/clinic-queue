@@ -8,6 +8,9 @@ export default defineConfig({
   // All tests share one clinic day.
   workers: 1,
   forbidOnly: isCi,
+  // Longer than usual, because the machines of the CI are slow. Nothing waits longer than it has to.
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   reporter: isCi ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,

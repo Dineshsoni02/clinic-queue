@@ -1,16 +1,18 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
-import { addPatient, openNewPatient, test } from "./screens.ts";
+import { addPatient, createGate, openNewPatient, test } from "./screens.ts";
 import { SERVERS_FILE } from "./settings.ts";
 
-/** Three patients wait for Dr. Rao, and the phone belongs to the last one. */
+/** Three patients wait for Dr. Rao: Ravi, Asha and Meena. The phone belongs to Meena. */
 async function threeWaiting(screens: {
   staff: (path: string) => Promise<Page>;
   phone: (link: string) => Promise<Page>;
 }) {
   const reception = await screens.staff("/reception");
-  for (const name of ["Asha", "Ravi"]) await addPatient(reception, name, "Dr. Meera Rao");
+  await addPatient(reception, "Asha", "Dr. Meera Rao");
   const phone = await screens.phone(await addPatient(reception, "Meena", "Dr. Meera Rao"));
+  await addPatient(reception, "Ravi", "Dr. Meera Rao", { urgent: true });
+  // The page came with 1 person ahead. So this shows that its connection works.
   await expect(phone.getByRole("heading", { name: "2 people are ahead of you" })).toBeVisible();
   const doctor = await screens.staff("/doctor/rao");
   return { reception, phone, doctor };
@@ -39,9 +41,9 @@ test("a phone that was asleep shows nothing old when it wakes up", async ({ scre
     Object.assign(window, { seen });
   });
   await devTools.send("Page.setWebLifecycleState", { state: "frozen" });
-  await doctor.getByRole("button", { name: "Call 1 Asha" }).click();
-  await doctor.getByRole("button", { name: "Next patient: 2 Ravi" }).click();
-  await expect(doctor.getByRole("button", { name: "Next patient: 3 Meena" })).toBeEnabled();
+  await doctor.getByRole("button", { name: "Call 3 Ravi" }).click();
+  await doctor.getByRole("button", { name: "Next patient: 1 Asha" }).click();
+  await expect(doctor.getByRole("button", { name: "Next patient: 2 Meena" })).toBeEnabled();
   await devTools.send("Page.setWebLifecycleState", { state: "active" });
   await setVisible("visible");
 
@@ -58,9 +60,28 @@ test("a phone without network says so, and catches up when it is back", async ({
   await expect(phone.getByText(/^At \d\d:\d\d, 2 people were ahead of you/)).toBeVisible();
   await expect(phone.getByRole("heading", { name: "ahead of you" })).toHaveCount(0);
 
-  await doctor.getByRole("button", { name: "Call 1 Asha" }).click();
+  await doctor.getByRole("button", { name: "Call 3 Ravi" }).click();
   await phone.context().setOffline(false);
   await expect(phone.getByRole("heading", { name: "1 person is ahead of you" })).toBeVisible();
+});
+
+test("nothing is lost when someone types before the page works", async ({ screens }) => {
+  const reception = await screens.staff("/reception");
+  const gate = createGate();
+  await reception.route("**/*.js", async (route) => {
+    await gate.opened;
+    await route.continue();
+  });
+  await reception.goto("/reception", { waitUntil: "commit" });
+  await reception.getByRole("radio", { name: "Dr. Meera Rao" }).check();
+  await reception.getByLabel("Name").fill("Asha");
+  await reception.getByLabel("Name").press("Enter");
+  const button = reception.getByRole("button", { name: "Give a number" });
+  await expect(button).toBeDisabled();
+
+  gate.open();
+  await button.click();
+  await expect(reception.getByRole("dialog")).toContainText("Asha");
 });
 
 test("a lost answer does not put a patient into the queue twice", async ({ screens }) => {
@@ -96,7 +117,7 @@ test("all screens recover when one server process stops and the other crashes", 
     await expect.poll(() => running().length).toBe(2);
   }
 
-  await doctor.getByRole("button", { name: "Call 1 Asha" }).click();
+  await doctor.getByRole("button", { name: "Call 3 Ravi" }).click();
   await expect(phone.getByRole("heading", { name: "1 person is ahead of you" })).toBeVisible();
-  await expect(reception.getByRole("button", { name: "1 Asha less than a" })).toBeVisible();
+  await expect(reception.getByRole("button", { name: "3 Ravi Urgent less than a" })).toBeVisible();
 });

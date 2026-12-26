@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { addPatient, openNewPatient, scan, test } from "./screens.ts";
+import { addPatient, createGate, openNewPatient, scan, test } from "./screens.ts";
 
 test("reception, doctor, phone and waiting room see the same queue", async ({ screens }) => {
   const reception = await screens.staff("/reception");
@@ -73,12 +73,24 @@ test("two receptionists work at the same time", async ({ screens }) => {
     await page.getByRole("button", { name: /Asha Nair/ }).click();
   }
 
-  await Promise.all(
-    [first, second].map((page) => page.getByRole("button", { name: "Not there" }).click()),
-  );
+  // The first click waits for the second one, so that both see the patient waiting.
+  const gate = createGate();
+  let clicks = 0;
+  for (const page of [first, second]) {
+    await page.route("/api/actions", async (route) => {
+      clicks++;
+      if (clicks === 2) gate.open();
+      await gate.opened;
+      await route.continue();
+    });
+    await page.getByRole("button", { name: "Not there" }).click();
+  }
   for (const page of [first, second]) {
     await expect(page.getByRole("button", { name: "Put back in the queue" })).toBeVisible();
   }
+  const problems = () =>
+    Promise.all([first, second].map((page) => page.getByText("not in the queue any more").count()));
+  await expect.poll(async () => (await problems()).toSorted()).toEqual([0, 1]);
 });
 
 test("the second half of a slow double click does not call another patient", async ({
@@ -87,15 +99,21 @@ test("the second half of a slow double click does not call another patient", asy
   const reception = await screens.staff("/reception");
   for (const name of ["Asha", "Ravi"]) await addPatient(reception, name, "Dr. Meera Rao");
   const doctor = await screens.staff("/doctor/rao");
-  const button = await doctor.getByRole("button", { name: "Call 1 Asha" }).boundingBox();
-  const click = () => doctor.mouse.click((button?.x ?? 0) + 50, (button?.y ?? 0) + 20);
+  let actions = 0;
+  doctor.on("request", (request) => {
+    if (request.url().endsWith("/api/actions")) actions++;
+  });
+  const button = doctor.getByRole("button", { name: /^(Call|Next patient|Finish)/ });
+  await expect(button).toBeEnabled();
+  const place = await button.boundingBox();
+  const click = () => doctor.mouse.click((place?.x ?? 0) + 50, (place?.y ?? 0) + 20);
 
   await click();
   await expect(doctor.getByRole("status")).toContainText("Asha");
   await click();
-  // Long enough for a wrong call to show up, and for the button to work again.
-  await doctor.waitForTimeout(1500);
-  await expect(doctor.getByRole("status")).toContainText("Asha");
+  // The button works again when the pause is over, or when a second action has its answer.
+  await expect(button).toBeEnabled();
+  expect(actions).toBe(1);
   await click();
   await expect(doctor.getByRole("status")).toContainText("Ravi");
 });

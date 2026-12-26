@@ -48,19 +48,32 @@ export async function signIn(page: Page, pin: string): Promise<void> {
   await page.getByRole("button", { name: "Sign in" }).click();
 }
 
+type NewPatient = [name: string, doctor: string, options?: { urgent: boolean }];
+
 /** Adds a patient at the reception, and leaves the dialog with the QR code open. */
-export async function openNewPatient(reception: Page, name: string, doctor: string) {
+export async function openNewPatient(reception: Page, ...patient: NewPatient): Promise<void> {
+  const [name, doctor, { urgent } = { urgent: false }] = patient;
   await reception.getByLabel("Name").fill(name);
   await reception.getByRole("radio", { name: doctor }).check();
+  if (urgent) await reception.getByRole("checkbox", { name: "Urgent" }).check();
   await reception.getByRole("button", { name: "Give a number" }).click();
 }
 
 /** Adds a patient at the reception. Returns the private link. */
-export async function addPatient(reception: Page, name: string, doctor: string): Promise<string> {
-  await openNewPatient(reception, name, doctor);
+export async function addPatient(reception: Page, ...patient: NewPatient): Promise<string> {
+  await openNewPatient(reception, ...patient);
   const link = await reception.getByRole("link", { name: "patient’s page" }).getAttribute("href");
   await reception.getByRole("button", { name: "Done" }).click();
   return link ?? "";
+}
+
+/** Requests wait for `opened` until the test calls `open`. */
+export function createGate(): { opened: Promise<void>; open: () => void } {
+  let open = (): void => undefined;
+  const opened = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return { opened, open };
 }
 
 /** Reads the QR code from a picture of the screen, like the camera of a phone. */
