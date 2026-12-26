@@ -81,11 +81,21 @@ test("two receptionists work at the same time", async ({ screens }) => {
   }
 });
 
-test("a double click calls only one patient", async ({ screens }) => {
+test("the second half of a slow double click does not call another patient", async ({
+  screens,
+}) => {
   const reception = await screens.staff("/reception");
-  for (const name of ["Asha", "Ravi", "Meena"]) await addPatient(reception, name, "Dr. Meera Rao");
+  for (const name of ["Asha", "Ravi"]) await addPatient(reception, name, "Dr. Meera Rao");
   const doctor = await screens.staff("/doctor/rao");
-  await doctor.getByRole("button", { name: "Call 1 Asha" }).dblclick();
-  await expect(doctor.getByRole("button", { name: "Next patient: 2 Ravi" })).toBeEnabled();
-  await expect(doctor.getByRole("status").getByText("Asha")).toBeVisible();
+  const button = await doctor.getByRole("button", { name: "Call 1 Asha" }).boundingBox();
+  const click = () => doctor.mouse.click((button?.x ?? 0) + 50, (button?.y ?? 0) + 20);
+
+  await click();
+  await expect(doctor.getByRole("status")).toContainText("Asha");
+  await click();
+  // Long enough for a wrong call to show up, and for the button to work again.
+  await doctor.waitForTimeout(1500);
+  await expect(doctor.getByRole("status")).toContainText("Asha");
+  await click();
+  await expect(doctor.getByRole("status")).toContainText("Ravi");
 });
