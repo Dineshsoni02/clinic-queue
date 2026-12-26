@@ -23,7 +23,7 @@ export function PatientDialog(props: Props) {
   const { number, doctors, now, timeZone, publicUrl, onDone, onClose } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  const { run, pending, problem } = useActions(onDone);
+  const { run, blocked, problem } = useActions(onDone);
   const patient = findPatient(doctors, number, now, timeZone);
 
   useEffect(() => {
@@ -68,7 +68,7 @@ export function PatientDialog(props: Props) {
                   <button
                     key={label}
                     className="button"
-                    disabled={pending}
+                    disabled={blocked}
                     onClick={() => void change(command)}
                   >
                     {label}

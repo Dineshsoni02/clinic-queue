@@ -16,13 +16,13 @@ type Props = { clinic: ClinicInfo; first: DoctorView };
 
 export function Doctor({ clinic, first }: Props) {
   const live = useLive(`/api/live/doctor/${first.queue.id}`, first);
-  const { run, pending, problem } = useActions(live.expect);
+  const { run, blocked, problem } = useActions(live.expect);
   const { queue, now } = live.state;
   const { id, current, waiting, absence } = queue;
   const after = current?.number ?? null;
   const settled = useSettled(after);
-  const main = mainAction(queue);
-  const blocked = pending || !settled || main.command === null;
+  const { label, command } = mainAction(queue);
+  const canPress = !blocked && settled && command !== null;
 
   return (
     <StaffPage clinic={clinic} live={live}>
@@ -54,12 +54,14 @@ export function Doctor({ clinic, first }: Props) {
           <button
             className={`button primary ${styles.next}`}
             // Not "disabled", because that would take the keyboard focus away after every patient.
-            aria-disabled={blocked}
+            aria-disabled={!canPress}
+            // The pause after each patient is not shown, because the button would flicker.
+            data-idle={blocked || command === null}
             onClick={() => {
-              if (!blocked && main.command) void run(main.command);
+              if (canPress) void run(command);
             }}
           >
-            {main.label}
+            {label}
           </button>
           {problem && (
             <p className="problem" role="alert">
@@ -70,14 +72,14 @@ export function Doctor({ clinic, first }: Props) {
             <div className={styles.more}>
               <button
                 className="button"
-                disabled={!current || pending}
+                disabled={!current || blocked}
                 onClick={() => {
                   if (current) void run({ type: "not_there", number: current.number });
                 }}
               >
                 Patient is not there
               </button>
-              <fieldset className={styles.break} disabled={pending}>
+              <fieldset className={styles.break} disabled={blocked}>
                 <legend>{current ? "Finish and take a break of" : "Take a break of"}</legend>
                 {BREAKS.map((minutes) => (
                   <button

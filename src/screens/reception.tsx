@@ -7,6 +7,7 @@ import { StaffPage, type ClinicInfo } from "#screens/staff-page.tsx";
 import { absenceText, minutesSince, shortRange } from "#screens/texts.ts";
 import { Token } from "#screens/token.tsx";
 import { useLive } from "#screens/use-live.ts";
+import { useReady } from "#screens/use-ready.ts";
 import type { DoctorQueue, Person, ReceptionView } from "#server/views.ts";
 import styles from "./reception.module.css";
 
@@ -129,9 +130,11 @@ type RowProps = {
 };
 
 function Row({ person, tone, onOpen, children }: RowProps) {
+  const ready = useReady();
   return (
     <button
       className={styles.row}
+      disabled={!ready}
       onClick={() => {
         onOpen(person.number);
       }}

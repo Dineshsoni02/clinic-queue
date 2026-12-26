@@ -117,11 +117,19 @@ input {
   background: var(--accent-dark);
 }
 
-.button:disabled {
-  border-color: var(--line);
-  background: var(--ground);
-  color: var(--ink-soft);
+.button:disabled,
+.button[data-idle="true"] {
   cursor: default;
+  /* Only after a moment. Otherwise the buttons flicker when a page starts, and with every action. */
+  animation: blocked 0s 0.3s forwards;
+}
+
+@keyframes blocked {
+  to {
+    border-color: var(--line);
+    background: var(--ground);
+    color: var(--ink-soft);
+  }
 }
 
 .field {

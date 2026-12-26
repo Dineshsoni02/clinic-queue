@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { shortRange } from "#screens/texts.ts";
 import { useActions } from "#screens/use-actions.ts";
 import type { DoctorQueue } from "#server/views.ts";
@@ -12,22 +12,21 @@ type Props = {
   onAdded: (number: number) => void;
 };
 
-/** The name first, then the doctor. Enter hands out the number. */
+/**
+ * The name first, then the doctor. Enter hands out the number. The fields belong to the browser and
+ * not to React, which would delete what someone types before the page works.
+ */
 export function AddPatient({ doctors, now, timeZone, onDone, onAdded }: Props) {
-  // With several doctors, none is chosen beforehand. A wrong one would go unnoticed.
-  const noChoice = doctors.length === 1 ? (doctors[0]?.id ?? "") : "";
-  const [name, setName] = useState("");
-  const [doctor, setDoctor] = useState(noChoice);
-  const [urgent, setUrgent] = useState(false);
   const nameField = useRef<HTMLInputElement>(null);
-  const { run, pending, problem } = useActions(onDone);
+  const { run, pending, blocked, problem } = useActions(onDone);
 
-  async function add(): Promise<void> {
-    const result = await run({ type: "added", name, doctor, urgent });
+  async function add(form: HTMLFormElement): Promise<void> {
+    // All fields are texts, and a box that is not checked is missing.
+    const entered = Object.fromEntries(new FormData(form)) as Partial<Record<string, string>>;
+    const { name = "", doctor = "", urgent } = entered;
+    const result = await run({ type: "added", name, doctor, urgent: urgent !== undefined });
     if (!result || result.number === null) return;
-    setName("");
-    setDoctor(noChoice);
-    setUrgent(false);
+    form.reset();
     // The dialog with the QR code opens now. When it closes, the focus comes back to this field.
     nameField.current?.focus();
     onAdded(result.number);
@@ -36,26 +35,16 @@ export function AddPatient({ doctors, now, timeZone, onDone, onAdded }: Props) {
   return (
     <form
       className={styles.form}
+      autoComplete="off"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!pending) void add();
+        if (!blocked) void add(event.currentTarget);
       }}
     >
       <h2>New patient</h2>
       <label className={styles.name}>
         Name
-        <input
-          ref={nameField}
-          className="field"
-          value={name}
-          onChange={(event) => {
-            setName(event.target.value);
-          }}
-          maxLength={60}
-          autoComplete="off"
-          required
-          autoFocus
-        />
+        <input ref={nameField} className="field" name="name" maxLength={60} required autoFocus />
       </label>
       <fieldset className={styles.doctors}>
         <legend>Doctor</legend>
@@ -65,10 +54,8 @@ export function AddPatient({ doctors, now, timeZone, onDone, onAdded }: Props) {
               type="radio"
               name="doctor"
               value={queue.id}
-              checked={doctor === queue.id}
-              onChange={() => {
-                setDoctor(queue.id);
-              }}
+              // With several doctors, none is chosen beforehand. A wrong one would go unnoticed.
+              defaultChecked={doctors.length === 1}
               required
             />
             <strong>{queue.name}</strong>
@@ -80,13 +67,7 @@ export function AddPatient({ doctors, now, timeZone, onDone, onAdded }: Props) {
         ))}
       </fieldset>
       <label className={styles.urgent}>
-        <input
-          type="checkbox"
-          checked={urgent}
-          onChange={(event) => {
-            setUrgent(event.target.checked);
-          }}
-        />
+        <input type="checkbox" name="urgent" />
         Urgent, goes first
       </label>
       {problem && (
@@ -94,7 +75,7 @@ export function AddPatient({ doctors, now, timeZone, onDone, onAdded }: Props) {
           {problem}
         </p>
       )}
-      <button className="button primary" disabled={pending}>
+      <button className="button primary" disabled={blocked}>
         {pending ? "One moment …" : "Give a number"}
       </button>
     </form>

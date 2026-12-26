@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { createAction, send, type SendResult } from "#screens/send.ts";
+import { useReady } from "#screens/use-ready.ts";
 import type { Action, Command } from "#server/act.ts";
 
 type Refused = Extract<SendResult, { ok: false }>["refused"];
@@ -25,7 +26,10 @@ const MESSAGES: Record<Refused, string> = {
 type Actions = {
   /** Sends a command. Returns the result if it was accepted. */
   run: (command: Command) => Promise<Extract<SendResult, { ok: true }> | null>;
+  /** An action is on its way. */
   pending: boolean;
+  /** The buttons have to wait: an action is on its way, or the page does not work yet. */
+  blocked: boolean;
   problem: string | null;
 };
 
@@ -33,6 +37,7 @@ type Actions = {
 export function useActions(onDone: (version: number) => void): Actions {
   const [pending, setPending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const ready = useReady();
   const unanswered = useRef<Action | null>(null);
 
   async function run(command: Command) {
@@ -56,5 +61,5 @@ export function useActions(onDone: (version: number) => void): Actions {
     return result;
   }
 
-  return { run, pending, problem };
+  return { run, pending, blocked: pending || !ready, problem };
 }
