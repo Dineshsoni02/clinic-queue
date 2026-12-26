@@ -11,6 +11,9 @@ import { getSettings } from "#server/settings.ts";
  */
 const REFRESH_MS = 15_000;
 
+/** How long this process may take to stop. If an answer gets lost, the screen asks again. */
+const STOP_MS = 3000;
+
 type Live = { loadDay: () => Promise<Day>; feed: Feed };
 
 /** Next.js may load this module more than once in a process, but one database listener is enough. */
@@ -31,6 +34,9 @@ function getLive(): Live {
   for (const signal of ["SIGTERM", "SIGINT"]) {
     process.once(signal, () => {
       feed.close();
+      // Two things can still hold it up: a connection that a browser has opened in advance and never
+      // used, and a screen that has connected just now.
+      setTimeout(() => process.exit(0), STOP_MS).unref();
     });
   }
   return (shared.clinicQueueLive = { loadDay, feed });

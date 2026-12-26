@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
+import { connect } from "node:net";
 import { expect, type Page } from "@playwright/test";
 import { addPatient, createGate, openNewPatient, test } from "./screens.ts";
-import { SERVERS_FILE } from "./settings.ts";
+import { PORT, SERVERS_FILE } from "./settings.ts";
 
 /** Three patients wait for Dr. Rao: Ravi, Asha and Meena. The phone belongs to Meena. */
 async function threeWaiting(screens: {
@@ -105,6 +106,9 @@ test("all screens recover when one server process stops and the other crashes", 
   screens,
 }) => {
   const { reception, phone, doctor } = await threeWaiting(screens);
+  // Browsers open connections in advance. One without a request must not keep a server alive.
+  const unused = Array.from({ length: 4 }, () => connect(PORT, "localhost"));
+  for (const socket of unused) socket.on("error", () => undefined);
   const running = () => JSON.parse(readFileSync(SERVERS_FILE, "utf8")) as number[];
   const [first, second] = running();
   for (const [id, signal] of [
@@ -116,6 +120,7 @@ test("all screens recover when one server process stops and the other crashes", 
     await expect.poll(running).not.toContain(id);
     await expect.poll(() => running().length).toBe(2);
   }
+  for (const socket of unused) socket.destroy();
 
   await doctor.getByRole("button", { name: "Call 3 Ravi" }).click();
   await expect(phone.getByRole("heading", { name: "1 person is ahead of you" })).toBeVisible();
