@@ -34,11 +34,21 @@ export function loadDay(): Promise<Day> {
   return getLive().loadDay();
 }
 
+/**
+ * Ends all streams of this process. The server waits for open answers before it stops, so with one
+ * open stream it would never stop. The screens connect to the next process by themselves.
+ */
+export function endStreams(): void {
+  shared.clinicQueueLive?.feed.close();
+}
+
 const HEADERS = {
   "Content-Type": "text/event-stream; charset=utf-8",
   // "no-transform" keeps compression from holding back events, the last one does so for nginx.
   "Cache-Control": "no-store, no-transform",
   "X-Accel-Buffering": "no",
+  // A connection that stays open after the end of the stream would also keep the server from stopping.
+  Connection: "close",
 };
 
 const encoder = new TextEncoder();

@@ -80,12 +80,18 @@ test("a lost answer does not put a patient into the queue twice", async ({ scree
   await expect(reception.getByRole("button", { name: /^\d+ Asha/ })).toHaveCount(1);
 });
 
-test("all screens recover when the server processes crash", async ({ screens }) => {
+test("all screens recover when one server process stops and the other crashes", async ({
+  screens,
+}) => {
   const { reception, phone, doctor } = await threeWaiting(screens);
   const running = () => JSON.parse(readFileSync(SERVERS_FILE, "utf8")) as number[];
-  const old = running();
-  for (const id of old) {
-    process.kill(id, "SIGKILL");
+  const [first, second] = running();
+  for (const [id, signal] of [
+    // It has to end although the screens are connected. On Windows, this also just ends it.
+    [first, "SIGTERM"],
+    [second, "SIGKILL"],
+  ] as const) {
+    process.kill(id ?? 0, signal);
     await expect.poll(running).not.toContain(id);
     await expect.poll(() => running().length).toBe(2);
   }

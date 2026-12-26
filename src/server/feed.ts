@@ -33,7 +33,7 @@ export class Feed {
   }
 
   /**
-   * Calls `show` with the current state and after each change. If the state cannot be loaded, it
+   * Calls `show` with the current state and after each change. If there will be no more states, it
    * calls `fail` once and forgets the watcher. Returns a function that ends the watching.
    */
   watch(show: (day: Day) => void, fail: () => void): () => void {
@@ -55,6 +55,13 @@ export class Feed {
     if (this.#watchers.size === 0) return;
     this.#again = true;
     if (!this.#running) void this.#run();
+  }
+
+  /** Lets go of everyone, for example because this process is about to stop. */
+  close(): void {
+    const watchers = [...this.#watchers];
+    this.#watchers.clear();
+    for (const { fail } of watchers) fail();
   }
 
   async #run(): Promise<void> {

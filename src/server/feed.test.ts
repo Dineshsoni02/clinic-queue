@@ -136,4 +136,18 @@ describe("feed", () => {
     feed.refresh();
     expect(loads).toHaveLength(1);
   });
+
+  it("lets go of everyone when the process is about to stop", async () => {
+    const { load, loads } = createLoads();
+    const feed = new Feed(load);
+    const screens = [watch(feed), watch(feed)];
+    feed.close();
+    loads[0]?.finish(1);
+    await settle();
+    for (const { versions, fail } of screens) {
+      expect(fail).toHaveBeenCalledOnce();
+      expect(versions).toEqual([]);
+    }
+    expect(feed.size).toBe(0);
+  });
 });
