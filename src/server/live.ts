@@ -26,20 +26,19 @@ function getLive(): Live {
   setInterval(() => {
     feed.refresh();
   }, REFRESH_MS).unref();
+  // The server finishes all answers before it stops, but a stream has no end of its own. The
+  // screens connect to the next process by themselves.
+  for (const signal of ["SIGTERM", "SIGINT"]) {
+    process.once(signal, () => {
+      feed.close();
+    });
+  }
   return (shared.clinicQueueLive = { loadDay, feed });
 }
 
 /** The current day, for the first picture of a page. */
 export function loadDay(): Promise<Day> {
   return getLive().loadDay();
-}
-
-/**
- * Ends all streams of this process. The server waits for open answers before it stops, so with one
- * open stream it would never stop. The screens connect to the next process by themselves.
- */
-export function endStreams(): void {
-  shared.clinicQueueLive?.feed.close();
 }
 
 const HEADERS = {
