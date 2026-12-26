@@ -24,12 +24,15 @@
 }
 
 .lost {
-  padding: 16px 20px;
-  border-radius: var(--radius);
-  background: var(--ink);
-  color: var(--paper);
-  font-size: clamp(1.1rem, 1.8vw, 2rem);
-  font-weight: 650;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  max-width: 24em;
+  margin: 0 auto;
+  font-size: clamp(1.5rem, 4vw, 5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
 }
 
 .doctors {
@@ -81,7 +84,7 @@
 .now p {
   max-width: 12em;
   padding: 0.5em;
-  font-size: clamp(1.25rem, 7.5cqw, 2.75rem);
+  font-size: clamp(1.25rem, 9cqw, 4.5rem);
   font-weight: 650;
   letter-spacing: 0;
   line-height: 1.25;

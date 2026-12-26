@@ -4,7 +4,7 @@ import styles from "./page.module.css";
 export default function StartPage() {
   const { name, doctors } = getClinic();
   return (
-    <main className={styles.page}>
+    <main className="short-page">
       <h1>{name}</h1>
       <p className="soft">Which screen is this?</p>
       <ul className={styles.list}>

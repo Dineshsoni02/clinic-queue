@@ -16,7 +16,7 @@ export function Room({ clinic, timeZone, first }: Props) {
     <main className={styles.page}>
       <header className={styles.header}>
         <h1>{clinic}</h1>
-        <p className={styles.clock}>{showClock(state.now, timeZone)}</p>
+        {status === "live" && <p className={styles.clock}>{showClock(state.now, timeZone)}</p>}
       </header>
       {status === "live" ? (
         <ul className={styles.doctors}>
@@ -38,7 +38,7 @@ export function Room({ clinic, timeZone, first }: Props) {
       ) : (
         // Old numbers on the wall would send people to the wrong door or make them miss their call.
         <p className={styles.lost} role="status">
-          This screen has no connection. Please listen for your number or ask at the reception.
+          This screen has no connection. Please listen for your number, or ask at the reception.
         </p>
       )}
     </main>

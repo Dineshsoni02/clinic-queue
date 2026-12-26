@@ -27,10 +27,11 @@ export function Patient({ linkKey, clinic, timeZone, first }: Props) {
             <Token number={state.number} />
           </span>
         </h1>
-        <p>
-          {state.doctor}, room {state.room}
-        </p>
-        {isCurrent && state.absence && <p>{absenceText(state.absence, state.now, timeZone)}</p>}
+        <div>
+          <p>{state.doctor}</p>
+          <p>Room {state.room}</p>
+          {isCurrent && state.absence && <p>{absenceText(state.absence, state.now, timeZone)}</p>}
+        </div>
       </section>
       <section className={styles.message} role="status">
         {status === "live" && <Turn view={state} timeZone={timeZone} />}
@@ -90,7 +91,7 @@ function Turn({ view, timeZone }: { view: PatientView; timeZone: string }) {
           <p className="soft">
             The time is right in about 8 of 10 cases, and it moves with the queue.
           </p>
-          <div className={styles.advice} data-come-in={turn.comeIn}>
+          <div className={styles.advice} data-act={turn.comeIn}>
             {turn.comeIn ? (
               <>
                 <strong>Come to the waiting room now</strong>
@@ -116,11 +117,11 @@ function Turn({ view, timeZone }: { view: PatientView; timeZone: string }) {
     case "not_there":
       return (
         <>
-          <h2>You were called, but you were not there</h2>
-          <p className={styles.time}>
-            Please go to the reception. They put you back in the queue, right behind the next
-            patient.
-          </p>
+          <h2>We could not find you</h2>
+          <div className={styles.advice} data-act="true">
+            <strong>Please go to the reception</strong>
+            <p>They put you back in the queue, right behind the next patient.</p>
+          </div>
         </>
       );
     case "done":

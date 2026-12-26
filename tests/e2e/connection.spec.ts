@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
-import { addPatient, test } from "./screens.ts";
+import { addPatient, openNewPatient, test } from "./screens.ts";
 import { SERVERS_FILE } from "./settings.ts";
 
 /** Three patients wait for Dr. Rao, and the phone belongs to the last one. */
@@ -61,6 +61,23 @@ test("a phone without network says so, and catches up when it is back", async ({
   await doctor.getByRole("button", { name: "Call 1 Asha" }).click();
   await phone.context().setOffline(false);
   await expect(phone.getByRole("heading", { name: "1 person is ahead of you" })).toBeVisible();
+});
+
+test("a lost answer does not put a patient into the queue twice", async ({ screens }) => {
+  const reception = await screens.staff("/reception");
+  // The server does its work, but its answers do not arrive.
+  await reception.route("/api/actions", async (route) => {
+    await route.fetch();
+    await route.abort();
+  });
+  await openNewPatient(reception, "Asha", "Dr. Meera Rao");
+  await expect(reception.getByText("The server does not answer.")).toBeVisible({ timeout: 15_000 });
+  await reception.unroute("/api/actions");
+
+  await reception.getByRole("button", { name: "Give a number" }).click();
+  await expect(reception.getByRole("dialog")).toContainText("Asha");
+  await reception.getByRole("button", { name: "Done" }).click();
+  await expect(reception.getByRole("button", { name: /^\d+ Asha/ })).toHaveCount(1);
 });
 
 test("all screens recover when the server processes crash", async ({ screens }) => {

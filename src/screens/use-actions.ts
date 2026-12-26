@@ -1,11 +1,11 @@
-import { useState } from "react";
-import { send, type SendResult } from "#screens/send.ts";
-import type { Command } from "#server/act.ts";
+import { useRef, useState } from "react";
+import { createAction, send, type SendResult } from "#screens/send.ts";
+import type { Action, Command } from "#server/act.ts";
 
 type Refused = Extract<SendResult, { ok: false }>["refused"];
 
 const MESSAGES: Record<Refused, string> = {
-  no_answer: "The server does not answer. Look at the list before you try again.",
+  no_answer: "The server does not answer. You can safely try again.",
   signed_out: "Please sign in again.",
   invalid: "Please check what you have entered.",
   changed_meanwhile: "Someone else was faster. The screen now shows the current state.",
@@ -33,11 +33,18 @@ type Actions = {
 export function useActions(onDone: (version: number) => void): Actions {
   const [pending, setPending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const unanswered = useRef<Action | null>(null);
 
   async function run(command: Command) {
     setPending(true);
     setProblem(null);
-    const result = await send(command);
+    // Pressing the button again after "no answer" repeats the old action. A new one could put the
+    // same patient into the queue twice, because the old one may have arrived after all.
+    const before = unanswered.current;
+    const isRepeated = JSON.stringify(before?.command) === JSON.stringify(command);
+    const action = before && isRepeated ? before : createAction(command);
+    const result = await send(action);
+    unanswered.current = !result.ok && result.refused === "no_answer" ? action : null;
     setPending(false);
     if (!result.ok) {
       // The page then asks for the PIN.

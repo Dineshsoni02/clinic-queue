@@ -6,12 +6,15 @@ export type SendResult = Answer | { ok: false; refused: "no_answer" };
 
 const PAUSES_MS = [0, 500, 1000, 2000, 4000];
 
+export function createAction(command: Command): Action {
+  return { id: createId(), command };
+}
+
 /**
  * Sends an action and repeats it when no answer comes. That is safe, because all attempts carry the
  * same id: if the first one did arrive and only its answer was lost, the server counts it once.
  */
-export async function send(command: Command): Promise<SendResult> {
-  const action: Action = { id: createId(), command };
+export async function send(action: Action): Promise<SendResult> {
   for (const pause of PAUSES_MS) {
     await new Promise((resolve) => setTimeout(resolve, pause));
     const response = await fetch("/api/actions", {

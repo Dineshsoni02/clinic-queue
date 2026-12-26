@@ -26,7 +26,7 @@ test("reception, doctor, phone and waiting room see the same queue", async ({ sc
   await expect(roomOne).toContainText("Dr. Meera Rao2Nobody is waiting");
 
   await doctor.getByRole("button", { name: "Patient is not there" }).click();
-  await expect(phone.getByText("You were called, but you were not there")).toBeVisible();
+  await expect(phone.getByText("Please go to the reception")).toBeVisible();
 
   await reception.getByRole("button", { name: "2 Ravi Menon" }).click();
   await reception.getByRole("button", { name: "Put back in the queue" }).click();

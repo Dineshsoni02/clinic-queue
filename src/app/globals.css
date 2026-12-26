@@ -128,6 +128,7 @@ input {
   display: block;
   width: 100%;
   min-height: 48px;
+  font-weight: 400;
   padding: 8px 12px;
   border: 1px solid var(--ink-soft);
   border-radius: var(--radius);
@@ -143,6 +144,12 @@ input {
 
 .soft {
   color: var(--ink-soft);
+}
+
+.short-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: clamp(32px, 9vh, 96px) 20px 48px;
 }
 
 .visually-hidden {
