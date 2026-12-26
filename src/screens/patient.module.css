@@ -1,0 +1,104 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 20px 20px 24px;
+}
+
+/* The whole phone changes its colour when the patient has to go in, so that nobody misses it. */
+.page[data-called="true"] {
+  max-width: none;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.page[data-called="true"] > * {
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+.clinic {
+  font-size: var(--small);
+  font-weight: 650;
+}
+
+.ticket {
+  display: grid;
+  gap: 10px;
+}
+
+.ticket h1 {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  font-size: var(--body);
+  font-weight: 400;
+}
+
+.number {
+  font-size: 5.5rem;
+}
+
+.message {
+  display: grid;
+  gap: 14px;
+}
+
+.message h2 {
+  font-size: var(--title);
+}
+
+.time {
+  font-size: var(--large);
+}
+
+.time strong {
+  white-space: nowrap;
+}
+
+.advice {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 18px 20px 20px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.advice strong {
+  font-size: var(--title);
+  line-height: 1.2;
+}
+
+.advice[data-come-in="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.go {
+  font-size: 2.75rem;
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 16px;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--ink-soft);
+}
+
+.facts dd {
+  justify-self: end;
+}

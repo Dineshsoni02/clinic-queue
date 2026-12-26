@@ -1,0 +1,121 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 3vh, 40px);
+  min-height: 100dvh;
+  padding: clamp(16px, 2.5vw, 48px);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.header h1 {
+  font-size: clamp(1.25rem, 2.2vw, 2.5rem);
+}
+
+.clock {
+  font-size: clamp(1.5rem, 3.4vw, 4rem);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.lost {
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: clamp(1.1rem, 1.8vw, 2rem);
+  font-weight: 650;
+}
+
+.doctors {
+  display: grid;
+  flex: 1;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: clamp(16px, 2vw, 40px);
+}
+
+.doctor {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.6vh, 20px);
+  container-type: inline-size;
+}
+
+.doctor h2 {
+  display: grid;
+  font-size: clamp(1.4rem, 9cqw, 3.5rem);
+}
+
+.doctor h2 span {
+  font-size: 0.55em;
+  font-weight: 400;
+}
+
+.now {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 2.2em;
+  border-radius: 0.12em;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: min(52cqw, 38vh);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.now[data-empty="true"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--line);
+  color: var(--ink-soft);
+}
+
+.now p {
+  max-width: 12em;
+  padding: 0.5em;
+  font-size: clamp(1.25rem, 7.5cqw, 2.75rem);
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 2em;
+  font-size: clamp(1.25rem, 8.5cqw, 3rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .now[data-empty="false"] {
+    animation: called 1.2s ease-in-out 5;
+  }
+}
+
+@keyframes called {
+  50% {
+    background: var(--ink);
+  }
+}
+
+@media (max-width: 700px) {
+  .doctors {
+    grid-auto-flow: row;
+  }
+
+  .now {
+    min-height: 1.5em;
+    font-size: 7rem;
+  }
+}

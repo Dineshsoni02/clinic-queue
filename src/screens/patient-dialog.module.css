@@ -1,0 +1,76 @@
+.dialog {
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.dialog::backdrop {
+  background: rgb(20 33 28 / 60%);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 24px 32px;
+  padding: 28px;
+}
+
+.facts {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.number {
+  font-size: 5rem;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.link {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.link svg {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.link p,
+.link a {
+  font-size: var(--small);
+}
+
+.close {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 640px) {
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+  }
+
+  .link svg {
+    max-width: 260px;
+  }
+}

@@ -1,0 +1,31 @@
+.token {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.3em;
+  padding: 0.12em 0.3em 0.16em;
+  border: 0.06em solid var(--ink);
+  border-radius: 0.18em;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.token[data-tone="now"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.token[data-tone="urgent"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.token[data-tone="empty"] {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+}

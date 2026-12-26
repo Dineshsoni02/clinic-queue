@@ -1,0 +1,22 @@
+.page {
+  max-width: 400px;
+  margin: 0 auto;
+  padding: clamp(32px, 14vh, 140px) 20px 48px;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 650;
+}
+
+.pin {
+  font-size: var(--title);
+  letter-spacing: 0.25em;
+}

@@ -1,0 +1,64 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 32px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.clinic {
+  font-weight: 750;
+}
+
+.nav {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.nav a {
+  display: block;
+  padding: 10px 0 6px;
+  border-bottom: 4px solid transparent;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav a:hover {
+  border-color: var(--line);
+}
+
+.nav a[aria-current="page"] {
+  border-color: var(--accent);
+  font-weight: 650;
+}
+
+.lost {
+  padding: 12px 24px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 650;
+}
+
+@media (max-width: 700px) {
+  .header {
+    padding: 8px 16px 0;
+  }
+
+  .clinic {
+    flex: 1;
+  }
+
+  .nav {
+    order: 1;
+    flex-basis: 100%;
+    gap: 0 20px;
+  }
+
+  .lost {
+    padding: 12px 16px;
+  }
+}

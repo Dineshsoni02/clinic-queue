@@ -1,0 +1,79 @@
+.form {
+  display: grid;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.name {
+  display: grid;
+  gap: 6px;
+  font-weight: 650;
+}
+
+.doctors {
+  display: grid;
+  gap: 8px;
+}
+
+.doctors legend {
+  margin-bottom: 6px;
+  font-weight: 650;
+}
+
+.doctor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.doctor:hover {
+  background: var(--accent-soft);
+}
+
+.doctor:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.doctor:has(input:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.doctor input {
+  grid-row: span 2;
+  outline: none;
+}
+
+.doctor strong {
+  font-weight: 650;
+}
+
+.doctor small {
+  color: var(--ink-soft);
+  font-size: var(--small);
+}
+
+.form input[type="radio"],
+.form input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.urgent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}

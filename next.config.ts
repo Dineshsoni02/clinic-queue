@@ -4,6 +4,9 @@ const config: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   poweredByHeader: false,
+  // Bundled like our own code. Otherwise Turbopack links to it with a junction on Windows, which some
+  // protected environments do not follow (error 448).
+  transpilePackages: ["pg"],
   reactStrictMode: true,
   typedRoutes: true,
   headers: () =>
