@@ -62,9 +62,10 @@ patients' links. A link contains 128 random bits.
 ## Results
 
 `npm run measure` plays 3,000 synthetic clinic days, and compares the first time range of each patient with
-the call. The estimator does not know how the visits are distributed (mean 9.3 minutes, standard deviation
-5.4), how fast the doctor is that day, or who will be urgent or missing. Its settings were chosen on other
-days than these.
+the call. The synthetic visits take 9.25 minutes on average, with a standard deviation of 5.4 minutes. In
+[a study of real ones in England](https://doi.org/10.3399/bjgp16X687733), it was 10.4 and 4.8. The
+estimator does not know this distribution, how fast the doctor is that day, or who will be urgent or
+missing. Its settings were chosen on other days than these.
 
 |                                                         | Ordinary days | Rough days |
 | ------------------------------------------------------- | ------------: | ---------: |

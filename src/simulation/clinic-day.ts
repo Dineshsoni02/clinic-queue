@@ -15,7 +15,7 @@ import { MINUTE } from "#time.ts";
  * Synthetic clinic days, played through the real rules.
  *
  * Visits: 35 % are short (mean 5 minutes) and 65 % normal (mean 11), both gamma distributed with
- * shape 6. In addition, 2 % take 10 to 25 minutes longer. That gives a mean of 9.3 minutes and a
+ * shape 6. In addition, 2 % take 10 to 25 minutes longer. That gives a mean of 9.25 minutes and a
  * standard deviation of 5.4. Two studies of English practices found 10.4 and 4.8 minutes (videos,
  * https://doi.org/10.3399/bjgp16X687733) and 11.0 and 7.8 minutes (records,
  * https://doi.org/10.3399/bjgp20X714029).
@@ -219,11 +219,15 @@ function createVisits(
   const drift = between(-world.drift, world.drift, random);
   return (at) => {
     const progress = Math.min(1, (at - opensAt) / (OPEN_MINUTES * MINUTE));
-    const { mean } = random() < SHORT_VISITS.share ? SHORT_VISITS : NORMAL_VISITS;
-    const extra =
-      random() < DIFFICULT_VISITS.share ? between(...DIFFICULT_VISITS.extra, random) : 0;
-    return (gamma6(mean, random) + extra) * pace * (1 + drift * (2 * progress - 1));
+    return visitLength(random) * pace * (1 + drift * (2 * progress - 1));
   };
+}
+
+/** Minutes that an average doctor needs for one visit on an average day. */
+export function visitLength(random: Random): number {
+  const { mean } = random() < SHORT_VISITS.share ? SHORT_VISITS : NORMAL_VISITS;
+  const extra = random() < DIFFICULT_VISITS.share ? between(...DIFFICULT_VISITS.extra, random) : 0;
+  return gamma6(mean, random) + extra;
 }
 
 /** Runs things in the order of their time, also those which are planned while it runs. */

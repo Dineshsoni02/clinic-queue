@@ -15,6 +15,7 @@ import {
   roughWorld,
   syntheticDay,
   syntheticDoctor,
+  visitLength,
   type World,
 } from "#simulation/clinic-day.ts";
 import { promisesOf, type KeptPromise } from "#simulation/promises.ts";
@@ -107,7 +108,18 @@ function steppingOut(list: Promises, promised: (promise: KeptPromise) => number)
   return `${missed} miss their call, ${((100 * outside) / waiting).toFixed(0)} % of the waiting time is spent elsewhere`;
 }
 
+/** Mean and standard deviation of the synthetic visits, which the estimator does not know. */
+function describeVisits(): string {
+  const random = createRandom(firstSeed);
+  const lengths = Array.from({ length: 4_000_000 }, () => visitLength(random));
+  const average = lengths.reduce((sum, length) => sum + length, 0) / lengths.length;
+  const squares = lengths.reduce((sum, length) => sum + (length - average) ** 2, 0);
+  const deviation = Math.sqrt(squares / lengths.length);
+  return `mean ${average.toFixed(2)} minutes, standard deviation ${deviation.toFixed(2)}`;
+}
+
 console.log(`${clinics} synthetic clinics with 3 doctors, ${DAYS} days each`);
+console.log(`Visits of an average doctor: ${describeVisits()}`);
 report("Ordinary days", simulate(ordinaryWorld));
 report("Rough days", simulate(roughWorld));
 
