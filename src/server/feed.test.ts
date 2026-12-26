@@ -19,6 +19,7 @@ function createLoads() {
             numbersByKey: new Map(),
             returns: new Map(),
             expected: new Map(),
+            expectedForNew: new Map(),
           });
         },
         break: () => {

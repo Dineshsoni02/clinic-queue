@@ -45,6 +45,7 @@ function dayWith(...events: QueueEvent[]): Day {
     numbersByKey: new Map(patients.map(({ key, number }) => [key, number])),
     returns: new Map(line.pause ? [["rao", line.pause.since + line.pause.minutes * MINUTE]] : []),
     expected: new Map(ranges.map((range, index) => [line.waiting[index] ?? 0, range])),
+    expectedForNew: new Map(),
   };
 }
 

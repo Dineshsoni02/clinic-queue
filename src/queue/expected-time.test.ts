@@ -110,8 +110,12 @@ describe("expected times", () => {
     );
   });
 
-  it("shows the same range on every screen", () => {
-    expect(expectedTimes(line, doctor, NOW)).toEqual(expectedTimes(line, doctor, NOW));
+  it("does not change for those in front when someone joins at the end", () => {
+    const planned = { ...doctor, plannedBreak: { at: NOW + 20 * MINUTE, minutes: 30 } };
+    const longer = { ...line, waiting: [...line.waiting, 11] };
+    expect(expectedTimes(longer, planned, NOW).slice(0, 6)).toEqual(
+      expectedTimes(line, planned, NOW),
+    );
   });
 
   it("has nothing to say when nobody waits", () => {

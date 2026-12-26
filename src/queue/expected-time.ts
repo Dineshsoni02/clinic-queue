@@ -43,19 +43,20 @@ export type Range = {
 
 /** One range for each waiting patient, in the order of the line. */
 export function expectedTimes(line: Line, doctor: DoctorDay, now: number): Range[] {
-  // The same seed every time: all screens and all server processes show the same range.
-  const random = createRandom(1);
   const typical = TYPICAL_VISITS.map((share) => share * doctor.usualMinutes);
   const recent = [...doctor.earlierMinutes, ...line.busyMinutes].slice(-RECENT_VISITS);
   const known = [...typical, ...recent];
-  const minutesUntilFree = untilFree(line, doctor, now, known, random);
+  const minutesUntilFree = untilFree(line, doctor, now, known);
   const breakIn = minutesUntilBreak(line, doctor, now);
   const starts = line.waiting.map(() => new Float64Array(FUTURES));
 
   for (let future = 0; future < FUTURES; future++) {
+    // Always the same futures. So every server process shows the same range, and a new patient at
+    // the end of the line does not change the range of anyone else.
+    const random = createRandom(future);
     const bag = [...known];
     const pace = Math.exp(PACE_CHANGE * normal(random));
-    let minutes = minutesUntilFree();
+    let minutes = minutesUntilFree(random);
     let breakToCome = breakIn !== null;
     for (const start of starts) {
       if (breakToCome && breakIn !== null && minutes >= breakIn) {
@@ -101,22 +102,21 @@ function untilFree(
   doctor: DoctorDay,
   now: number,
   known: readonly number[],
-  random: Random,
-): () => number {
+): (random: Random) => number {
   if (line.current) {
     const soFar = (now - line.current.since) / MINUTE;
     const longer = known.filter((minutes) => minutes > soFar);
     // Longer than every known visit: then all we can say is that it will take part of one more.
     return longer.length > 0
-      ? () => pick(longer, random) - soFar
-      : () => pick(known, random) * random();
+      ? (random) => pick(longer, random) - soFar
+      : (random) => pick(known, random) * random();
   }
-  const anyMinute = () => 5 * random();
+  const anyMinute = (random: Random) => 5 * random();
   const announced = announcedReturn(line, doctor);
   if (announced === null) return anyMinute;
   const overdue = (now - announced) / MINUTE;
   const later = LATE.filter((minutes) => minutes >= overdue);
-  return later.length > 0 ? () => pick(later, random) - overdue : anyMinute;
+  return later.length > 0 ? (random) => pick(later, random) - overdue : anyMinute;
 }
 
 /** A break within the 45 minutes before the plan replaces it. After an hour it is not coming. */

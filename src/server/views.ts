@@ -11,7 +11,8 @@ type State = { date: string; version: number; now: number };
 export type Absence = { kind: "break" | "before_start"; until: number };
 
 export type Person = { number: number; name: string; urgent: boolean; path: string };
-export type WaitingPerson = Person & { from: number; to: number };
+export type TimeRange = { from: number; to: number };
+export type WaitingPerson = Person & TimeRange;
 
 export type DoctorQueue = {
   id: DoctorId;
@@ -20,6 +21,8 @@ export type DoctorQueue = {
   absence: Absence | null;
   current: (Person & { since: number }) | null;
   waiting: WaitingPerson[];
+  /** When someone who joins the line now will probably be called. */
+  forNew: TimeRange;
   notThere: Person[];
   /** Patients who have been with the doctor, the last one first. */
   seen: Person[];
@@ -67,7 +70,7 @@ export function patientView(day: Day, clinic: Clinic, key: string): PatientView 
   if (!visit || !doctor) return null;
 
   const line = lineOf(day.queue, doctor.id);
-  const { from, to } = expectedCall(day, visit.number);
+  const { from, to } = shown(day, day.expected.get(visit.number));
   const backAt = comeBackAt(from);
   return {
     ...stateOf(day),
@@ -111,9 +114,8 @@ function stateOf({ date, version, now }: Day): State {
   return { date, version, now };
 }
 
-function expectedCall(day: Day, number: number): { from: number; to: number } {
-  const { from, to } = day.expected.get(number) ?? { from: day.now, to: day.now };
-  return { from, to };
+function shown(day: Day, range: TimeRange | undefined): TimeRange {
+  return { from: range?.from ?? day.now, to: range?.to ?? day.now };
 }
 
 function absenceOf(day: Day, id: DoctorId): Absence | null {
@@ -144,7 +146,11 @@ function queueOf(day: Day, { id, name, room }: Doctor): DoctorQueue {
     room,
     absence: absenceOf(day, id),
     current: line.current && { ...person(line.current.number), since: line.current.since },
-    waiting: line.waiting.map((number) => ({ ...person(number), ...expectedCall(day, number) })),
+    waiting: line.waiting.map((number) => ({
+      ...person(number),
+      ...shown(day, day.expected.get(number)),
+    })),
+    forNew: shown(day, day.expectedForNew.get(id)),
     notThere: own("not_there"),
     seen: own("done").reverse(),
   };

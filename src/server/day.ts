@@ -29,6 +29,8 @@ export type Day = Omit<StoredDay, "events" | "patients"> & {
   returns: ReadonlyMap<DoctorId, number>;
   /** When each waiting patient will probably be called. */
   expected: ReadonlyMap<number, Range>;
+  /** The same for someone who joins the line of a doctor now. */
+  expectedForNew: ReadonlyMap<DoctorId, Range>;
 };
 
 /** One statement, so that events and names belong to the same moment. */
@@ -72,6 +74,7 @@ function toDay({ events, patients, ...day }: StoredDay, clinic: Clinic, earlier:
   // Full minutes, so that all processes show the same range during a minute.
   const minute = Math.floor(day.now / MINUTE) * MINUTE;
   const expected = new Map<number, Range>();
+  const expectedForNew = new Map<DoctorId, Range>();
   const returns = new Map<DoctorId, number>();
 
   for (const doctor of clinic.doctors) {
@@ -82,10 +85,11 @@ function toDay({ events, patients, ...day }: StoredDay, clinic: Clinic, earlier:
       clinic.timeZone,
       earlier.get(doctor.id) ?? [],
     );
-    const ranges = expectedTimes(line, known, minute);
-    line.waiting.forEach((number, position) => {
-      const range = ranges[position];
-      if (range) expected.set(number, range);
+    const withNew = { ...line, waiting: [...line.waiting, queue.visits.length + 1] };
+    expectedTimes(withNew, known, minute).forEach((range, position) => {
+      const number = line.waiting[position];
+      if (number === undefined) expectedForNew.set(doctor.id, range);
+      else expected.set(number, range);
     });
     const back = announcedReturn(line, known);
     if (back !== null) returns.set(doctor.id, back);
@@ -98,6 +102,7 @@ function toDay({ events, patients, ...day }: StoredDay, clinic: Clinic, earlier:
     numbersByKey: new Map(patients.map(({ number, key }) => [key, number])),
     returns,
     expected,
+    expectedForNew,
   };
 }
 
