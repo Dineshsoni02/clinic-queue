@@ -1,0 +1,22 @@
+{
+  "name": "Test clinic",
+  "timeZone": "Asia/Kolkata",
+  "doctors": [
+    {
+      "id": "rao",
+      "name": "Dr. Meera Rao",
+      "room": "1",
+      "startsAt": "00:00",
+      "break": null,
+      "usualMinutes": 10
+    },
+    {
+      "id": "iqbal",
+      "name": "Dr. Sana Iqbal",
+      "room": "2",
+      "startsAt": "00:00",
+      "break": null,
+      "usualMinutes": 10
+    }
+  ]
+}
